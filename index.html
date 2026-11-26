@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>کیهان | ایجنت سه‌بعدی</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07060f;--ink:#eaf6ff;--dim:#8d93b8;--cy:#5ef2ff;--mg:#ff4fd8;--am:#ffc857;--glass:rgba(16,14,36,.62);--line:rgba(120,140,255,.22)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;overflow:hidden}
+#gl{position:fixed;inset:0;width:100%;height:100%}
+.ui{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);pointer-events:none}
+.ui>*{pointer-events:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+.logo{font-weight:800;font-size:26px;letter-spacing:.02em;background:linear-gradient(90deg,var(--cy),var(--mg));-webkit-background-clip:text;background-clip:text;color:transparent}
+.state{font-size:13px;color:var(--dim);display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--cy);box-shadow:0 0 12px var(--cy);animation:p 1.6s infinite}
+.thinking .dot{background:var(--mg);box-shadow:0 0 14px var(--mg);animation-duration:.5s}
+.acting .dot{background:var(--am);box-shadow:0 0 14px var(--am);animation-duration:.25s}
+@keyframes p{50%{transform:scale(1.7);opacity:.5}}
+button{font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:9px 14px;cursor:pointer;backdrop-filter:blur(14px);transition:transform .2s,border-color .2s,box-shadow .2s}
+button:hover{border-color:var(--cy);box-shadow:0 0 18px rgba(94,242,255,.35);transform:translateY(-2px)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.bar{display:flex;gap:8px}
+#log{flex:1;overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:10px;max-width:760px;width:100%;margin:0 auto;mask-image:linear-gradient(transparent,#000 40px)}
+.m{padding:11px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);line-height:1.9;font-size:15px;white-space:pre-wrap;animation:in .45s cubic-bezier(.2,.9,.3,1.2)}
+.m.u{align-self:flex-start;border-color:rgba(94,242,255,.4)}
+.m.t{font-size:12.5px;color:var(--am);border-style:dashed;direction:ltr;text-align:left;font-family:monospace}
+.m.e{color:#ff8fa3;border-color:#ff8fa3}
+.m img{max-width:100%;border-radius:10px;display:block;margin-top:8px}
+@keyframes in{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.hint{text-align:center;color:var(--dim);font-size:14px;margin:auto;max-width:420px;line-height:2}
+.hint b{display:block;font-size:34px;color:var(--ink);font-weight:800}
+form{display:flex;gap:8px;padding:10px 16px 16px;max-width:760px;width:100%;margin:0 auto}
+textarea{flex:1;resize:none;height:52px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;backdrop-filter:blur(14px)}
+.go{background:linear-gradient(135deg,var(--cy),var(--mg));color:#07060f;font-weight:800;border:0;width:78px}
+aside{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(400px,100%);background:rgba(9,8,22,.92);backdrop-filter:blur(22px);border-inline-end:1px solid var(--line);padding:calc(18px + env(safe-area-inset-top,0)) 18px 18px;transform:translateX(105%);transition:transform .5s cubic-bezier(.2,.9,.2,1);overflow-y:auto;pointer-events:auto;z-index:5}
+aside.open{transform:none}
+label{display:block;font-size:13px;color:var(--dim);margin:14px 0 6px}
+input,select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;direction:ltr;text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{padding:5px 10px;border-radius:99px;border:1px solid var(--line);font-size:12px;direction:ltr;cursor:pointer}
+.chip.on{background:var(--cy);color:#07060f;border-color:var(--cy)}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{white-space:nowrap}
+.desk{margin-top:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+video{width:100%;border-radius:12px;margin-top:10px;display:none;border:1px solid var(--cy)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="ui" id="ui">
+  <header>
+    <div><div class="logo">کیهان</div><div class="state" id="st"><span class="dot"></span><span id="stt">آماده</span></div></div>
+    <div class="bar"><button id="deskBtn">🖥 دسکتاپ</button><button id="setBtn">⚙ تنظیمات</button></div>
+  </header>
+  <div id="log"><div class="hint" id="hint"><b>کارتو بده به کیهان</b>اول از تنظیمات Base URL و API Key رو بزن، مدل‌هات رو اضافه کن، بعد هر کاری خواستی بنویس. اگه دسترسی دسکتاپ بدی، صفحه‌ت رو می‌بینه.</div></div>
+  <form id="f"><textarea id="q" placeholder="چیکار کنم برات؟" rows="1"></textarea><button class="go" id="send">اجرا</button></form>
+</div>
+<aside id="aside">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">تنظیمات</b><button id="close">✕</button></div>
+  <label>Base URL (سازگار با OpenAI)</label>
+  <input id="base" placeholder="https://api.openai.com/v1">
+  <label>API Key</label>
+  <input id="key" type="password" placeholder="sk-...">
+  <label>مدل‌ها (اختیاری، هر چندتا خواستی)</label>
+  <div class="row"><input id="mi" placeholder="مثلا gpt-4o"><button id="madd">افزودن</button></div>
+  <div class="row"><button id="mfetch" style="flex:1">دریافت لیست مدل‌ها از API</button></div>
+  <div class="chips" id="chips"></div>
+  <label>پرامپت سیستمی</label>
+  <input id="sys" style="direction:rtl;text-align:right">
+  <div class="desk"><button id="deskBtn2">🖥 دادن دسترسی دسکتاپ</button><span id="deskSt" style="font-size:13px;color:var(--dim)">غیرفعال</span></div>
+  <video id="vid" muted playsinline></video>
+  <p style="font-size:12px;color:var(--dim);margin-top:18px;line-height:1.9">همه‌چیز فقط روی مرورگر خودت ذخیره می‌شه. دسترسی دسکتاپ از طریق اشتراک صفحه است: کیهان اسکرین‌شات می‌گیره و می‌بینه، ولی موس و کیبورد رو کنترل نمی‌کنه. مدل باید بینایی (vision) و tool calling پشتیبانی کنه.</p>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- 3D ---------- */
+const cv=document.getElementById('gl'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(55,1,.1,200);C.position.z=9;
+const G=new THREE.Group();S.add(G);
+const col={idle:new THREE.Color('#5ef2ff'),thinking:new THREE.Color('#ff4fd8'),acting:new THREE.Color('#ffc857')};
+const cur=col.idle.clone();
+const core=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),new THREE.MeshBasicMaterial({color:cur,wireframe:true,transparent:true,opacity:.9}));
+const inner=new THREE.Mesh(new THREE.SphereGeometry(.85,32,32),new THREE.MeshBasicMaterial({color:cur,transparent:true,opacity:.55}));
+const halo=new THREE.Mesh(new THREE.SphereGeometry(1.15,32,32),new THREE.MeshBasicMaterial({color:cur,transparent:true,opacity:.12}));
+G.add(core,inner,halo);
+const rings=[];
+for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(2.3+i*.55,.012+i*.004,8,140),new THREE.MeshBasicMaterial({color:cur,transparent:true,opacity:.6-i*.1}));r.rotation.set(Math.random()*3,Math.random()*3,0);r.userData.v=(.2+Math.random()*.4)*(i%2?-1:1);G.add(r);rings.push(r)}
+const N=1800,pg=new THREE.BufferGeometry(),pp=new Float32Array(N*3);
+for(let i=0;i<N;i++){const r=6+Math.random()*40,a=Math.random()*6.28,b=Math.acos(2*Math.random()-1);pp.set([r*Math.sin(b)*Math.cos(a),r*Math.sin(b)*Math.sin(a),r*Math.cos(b)],i*3)}
+pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const stars=new THREE.Points(pg,new THREE.PointsMaterial({color:0x9fb0ff,size:.07,transparent:true,opacity:.8}));S.add(stars);
+const orbs=[];for(let i=0;i<7;i++){const o=new THREE.Mesh(new THREE.OctahedronGeometry(.14),new THREE.MeshBasicMaterial({color:cur}));o.userData={a:i*.9,r:3.3+(i%3)*.5,s:.5+Math.random()*.6,y:(Math.random()-.5)*2};G.add(o);orbs.push(o)}
+let mode='idle',mx=0,my=0,t=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+function fit(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();G.position.y=innerWidth<700?2.2:0;G.scale.setScalar(innerWidth<700?.8:1)}
+addEventListener('resize',fit);fit();
+let boost=0;
+function loop(){requestAnimationFrame(loop);t+=.016;
+ const sp=mode==='idle'?1:mode==='thinking'?4:7;boost+=(sp-boost)*.05;
+ cur.lerp(col[mode],.06);[core,inner,halo,...rings,...orbs].forEach(m=>m.material.color.copy(cur));
+ core.rotation.x+=.003*boost;core.rotation.y+=.005*boost;
+ const k=1+Math.sin(t*(1+boost))*.06*boost/2;inner.scale.setScalar(k);halo.scale.setScalar(k*1.1+Math.sin(t*2)*.05);
+ rings.forEach(r=>{r.rotation.x+=r.userData.v*.01*boost;r.rotation.y+=r.userData.v*.007*boost});
+ orbs.forEach(o=>{const d=o.userData;d.a+=.01*d.s*boost;o.position.set(Math.cos(d.a)*d.r,d.y+Math.sin(d.a*2)*.5,Math.sin(d.a)*d.r)});
+ stars.rotation.y+=.0004*boost;stars.rotation.x+=.0002;
+ G.rotation.y+=((mx*1.2)-G.rotation.y)*.04;G.rotation.x+=((my*.8)-G.rotation.x)*.04;
+ C.position.x+=((mx*1.2)-C.position.x)*.03;C.lookAt(0,0,0);
+ R.render(S,C)}
+loop();
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id),ui=$('ui');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let cfg=store.get('kayhan',{base:'https://api.openai.com/v1',key:'',models:[],model:'',sys:'تو کیهان هستی، یک ایجنت هوشمند فارسی‌زبان. مرحله‌به‌مرحله فکر کن، از ابزارها وقتی لازمه استفاده کن و جواب کوتاه و کاربردی بده.'});
+const save=()=>store.set('kayhan',cfg);
+function setMode(m,txt){mode=m;$('st').className='state '+(m==='idle'?'':m);$('stt').textContent=txt}
+function drawChips(){$('chips').innerHTML='';cfg.models.forEach(m=>{const c=document.createElement('span');c.className='chip'+(m===cfg.model?' on':'');c.textContent=m;c.onclick=()=>{cfg.model=m;save();drawChips()};c.oncontextmenu=e=>{e.preventDefault();cfg.models=cfg.models.filter(x=>x!==m);if(cfg.model===m)cfg.model=cfg.models[0]||'';save();drawChips()};let p;c.ontouchstart=()=>p=setTimeout(()=>{cfg.models=cfg.models.filter(x=>x!==m);if(cfg.model===m)cfg.model=cfg.models[0]||'';save();drawChips()},700);c.ontouchend=()=>clearTimeout(p);$('chips').append(c)});if(cfg.models.length)$('chips').insertAdjacentHTML('beforeend','<div style="width:100%;font-size:11px;color:var(--dim)">برای انتخاب بزن؛ برای حذف نگه دار (یا راست‌کلیک)</div>')}
+$('base').value=cfg.base;$('key').value=cfg.key;$('sys').value=cfg.sys;drawChips();
+['base','key','sys'].forEach(i=>$(i).oninput=()=>{cfg[i]=$(i).value.trim();save()});
+$('setBtn').onclick=()=>$('aside').classList.add('open');$('close').onclick=()=>$('aside').classList.remove('open');
+$('madd').onclick=()=>{const v=$('mi').value.trim();if(!v)return;if(!cfg.models.includes(v))cfg.models.push(v);cfg.model=v;$('mi').value='';save();drawChips()};
+$('mfetch').onclick=async()=>{try{const r=await fetch(cfg.base.replace(/\/$/,'')+'/models',{headers:{Authorization:'Bearer '+cfg.key}});const j=await r.json();const ids=(j.data||[]).map(x=>x.id);ids.forEach(i=>{if(!cfg.models.includes(i))cfg.models.push(i)});if(!cfg.model)cfg.model=cfg.models[0]||'';save();drawChips()}catch(e){add('e','دریافت مدل‌ها نشد: '+e.message)}};
+
+/* ---------- desktop ---------- */
+let stream=null;
+async function desk(){
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;$('vid').style.display='none';$('deskSt').textContent='غیرفعال';$('deskBtn').textContent='🖥 دسکتاپ';return}
+ try{stream=await navigator.mediaDevices.getDisplayMedia({video:true});const v=$('vid');v.srcObject=stream;await v.play();v.style.display='block';$('deskSt').textContent='فعال ✓';$('deskBtn').textContent='🖥 دسکتاپ ✓';stream.getVideoTracks()[0].onended=()=>{stream=null;$('deskSt').textContent='غیرفعال';$('deskBtn').textContent='🖥 دسکتاپ'}}
+ catch(e){add('e','دسترسی دسکتاپ داده نشد (مرورگر موبایل اغلب اشتراک صفحه رو پشتیبانی نمی‌کنه).')}}
+$('deskBtn').onclick=desk;$('deskBtn2').onclick=desk;
+function shot(){const v=$('vid'),c=document.createElement('canvas'),w=Math.min(v.videoWidth,1280);c.width=w;c.height=w*v.videoHeight/v.videoWidth;c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
+
+/* ---------- chat + agent loop ---------- */
+function add(cls,txt,img){$('hint')?.remove();const d=document.createElement('div');d.className='m '+cls;d.textContent=txt;if(img){const i=new Image();i.src=img;d.append(i)}$('log').append(d);$('log').scrollTop=1e9;return d}
+const tools=[{type:'function',function:{name:'take_screenshot',description:'Capture the user\'s shared desktop screen and look at it.',parameters:{type:'object',properties:{},required:[]}}}];
+let hist=[];
+async function call(msgs){
+ const body={model:cfg.model,messages:[{role:'system',content:cfg.sys},...msgs]};
+ if(stream)body.tools=tools;
+ const r=await fetch(cfg.base.replace(/\/$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+cfg.key},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,300));
+ return (await r.json()).choices[0].message}
+async function run(text){
+ if(!cfg.key||!cfg.base||!cfg.model){$('aside').classList.add('open');add('e','اول Base URL، API Key و یک مدل رو تنظیم کن.');return}
+ add('u',text);hist.push({role:'user',content:text});
+ try{
+  for(let i=0;i<8;i++){
+   setMode('thinking','در حال فکر کردن...');
+   const m=await call(hist);hist.push(m);
+   if(m.tool_calls?.length){
+    for(const tc of m.tool_calls){
+     setMode('acting','در حال اجرا: '+tc.function.name);
+     add('t','⚙ '+tc.function.name+'()');
+     if(tc.function.name==='take_screenshot'&&stream){const img=shot();add('t','📸 اسکرین‌شات گرفته شد',img);
+      hist.push({role:'tool',tool_call_id:tc.id,content:'Screenshot captured; see the next message.'});
+      hist.push({role:'user',content:[{type:'text',text:'(screenshot of my desktop)'},{type:'image_url',image_url:{url:img}}]})}
+     else hist.push({role:'tool',tool_call_id:tc.id,content:'Tool unavailable.'});
+     await new Promise(r=>setTimeout(r,500))}
+    continue}
+   add('',m.content||'(بدون پاسخ)');break}
+ }catch(e){add('e','خطا: '+e.message+'\nاگه CORS هست، Base URL باید مرورگر رو اجازه بده یا از پروکسی استفاده کنی.')}
+ setMode('idle','آماده')}
+$('f').onsubmit=e=>{e.preventDefault();const v=$('q').value.trim();if(!v)return;$('q').value='';run(v)};
+$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('f').requestSubmit()}};
+</script>
+</body>
+</html>
